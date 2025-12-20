@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omega Sentinel - Eliminating Brainrot</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <style>
+        /* Global Styles */
+        :root {
+            --primary-color: #1a1a2e;
+            --secondary-color: #16213e;
+            --accent-color: #0f3460;
+            --danger-color: #e94560;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --light-color: #f5f7fa;
+            --text-color: #2d3748;
+            --border-radius: 16px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            --transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            --gradient-primary: linear-gradient(135deg, var(--accent-color), #1a4a7a);
+            --gradient-secondary: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            --gradient-danger: linear-gradient(135deg, var(--danger-color), #ec5a78);
+            --gradient-success: linear-gradient(135deg, var(--success-color), #34d184);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 28px;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 700;
+            transition: var(--transition);
+            transform: translateY(0);
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 1.05rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+
+        .btn:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(20, 20);
+                opacity: 0;
+            }
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 8px 20px rgba(15, 52, 96, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0d2b4d, #143a62);
+            transform: translateY(-6px);
+            box-shadow: 0 15px 30px rgba(15, 52, 96, 0.4);
+        }
+
+        .btn-danger {
+            background: var(--gradient-danger);
+            color: white;
+            box-shadow: 0 8px 20px rgba(233, 69, 96, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #d63a55, #e04c6a);
+            transform: translateY(-6px);
+            box-shadow: 0 15px 30px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            font-weight: 600;
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background-color: var(--accent-color);
+            color: white;
+            transform: translateY(-6px);
+            box-shadow: 0 12px 25px rgba(15, 52, 96, 0.25);
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 32px;
+            margin-bottom: 32px;
+            transition: var(--transition);
+            transform: translateY(0);
+            opacity: 1;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient-primary);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.6s ease;
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+        }
+
+        .card.fade-in {
+            animation: fadeIn 0.8s ease forwards;
+        }
+
+        .card.slide-in {
+            animation: slideIn 0.8s ease forwards;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Header Styles */
+        header {
+            background: var(--gradient-secondary);
+            color: white;
+            padding: 24px 0;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.7s ease;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            animation: pulse 3s infinite;
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 36px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 12px 20px;
+            border-radius: 30px;
+            transition: var(--transition);
+            position: relative;
+            font-size: 1.1rem;
+            letter-spacing: 0.3px;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 3px;
+            bottom: 0;
+            left: 50%;
+            background-color: white;
+            transition: all 0.4s ease;
+            transform: translateX(-50%);
+        }
+
+        nav a:hover::after {
+            width: 80%;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-4px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Enhanced User Info Section */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            transition: var(--transition);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            font-size: 1.5rem;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .avatar:hover {
+            transform: scale(1.2) rotate(10deg);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .username {
+            font-weight: 700;
+            color: white;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 30px;
+            transition: var(--transition);
+            font-size: 1.1rem;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .username:hover {
+            background: rgba(255, 255, 255, 0.22);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .logout {
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            transition: var(--transition);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .logout:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.7);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Main Content Styles */
+        main {
+            padding: 60px 0;
+            min-height: calc(100vh - 160px);
+        }
+
+        .page {
+            display: none;
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+            animation: fadeInUp 1s ease;
+        }
+
+        /* Page Headers */
+        .page-header {
+            margin-bottom: 50px;
+            text-align: center;
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .page-header::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 5px;
+            background: var(--gradient-primary);
+            border-radius: 3px;
+        }
+
+        .page-header h2 {
+            font-size: 3.2rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-header p {
+            font-size: 1.4rem;
+            color: #666;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        /* Login/Signup Styles */
+        .auth-container {
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-group label {
+            font-weight: 700;
+            color: #444;
+            font-size: 1.1rem;
+        }
+
+        .form-group input {
+            padding: 18px 24px;
+            border: 2px solid #e1e5e9;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            font-size: 1.1rem;
+            background-color: #fafbfc;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 5px rgba(15, 52, 96, 0.15);
+            outline: none;
+            transform: translateY(-4px);
+            background-color: white;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 28px;
+        }
+
+        .auth-switch a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 700;
+            position: relative;
+            transition: var(--transition);
+            font-size: 1.1rem;
+        }
+
+        .auth-switch a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: var(--accent-color);
+            transition: width 0.4s ease;
+        }
+
+        .auth-switch a:hover::after {
+            width: 100%;
+        }
+
+        .demo-credentials {
+            background: rgba(15, 52, 96, 0.1);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            margin-top: 28px;
+            text-align: center;
+            border-left: 5px solid var(--accent-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Feed Styles */
+        .feed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .post-form {
+            margin-bottom: 60px;
+            animation: slideIn 0.8s ease;
+        }
+
+        .post-input {
+            width: 100%;
+            padding: 24px;
+            border: 2px solid #e1e5e9;
+            border-radius: var(--border-radius);
+            resize: vertical;
+            min-height: 180px;
+            margin-bottom: 24px;
+            transition: var(--transition);
+            font-size: 1.2rem;
+            line-height: 1.8;
+            background-color: #fafbfc;
+        }
+
+        .post-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 5px rgba(15, 52, 96, 0.15);
+            outline: none;
+            background-color: white;
+        }
+
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .post {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 32px;
+            margin-bottom: 32px;
+            animation: fadeIn 0.8s ease;
+            position: relative;
+        }
+
+        .post:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .post-author {
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .post-time {
+            color: #777;
+            font-size: 1.05rem;
+        }
+
+        .post-content {
+            margin-bottom: 20px;
+            line-height: 1.8;
+            font-size: 1.2rem;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 28px;
+        }
+
+        .post-action {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #777;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 10px 18px;
+            border-radius: 30px;
+        }
+
+        .post-action:hover {
+            color: var(--accent-color);
+            transform: scale(1.1);
+            background: rgba(15, 52, 96, 0.1);
+        }
+
+        .brainrot-detected {
+            border-left: 8px solid var(--danger-color);
+            padding-left: 28px;
+            animation: shake 0.8s ease;
+            background: rgba(233, 69, 96, 0.05);
+        }
+
+        .brainrot-warning {
+            color: var(--danger-color);
+            font-weight: 800;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: pulse 2s infinite;
+        }
+
+        /* Profile Styles */
+        .profile-header {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 60px;
+            align-items: center;
+            animation: fadeIn 1s ease;
+        }
+
+        .profile-avatar {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4rem;
+            font-weight: bold;
+            transition: var(--transition);
+            animation: bounceIn 1.4s ease;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            border: 5px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .profile-avatar:hover {
+            transform: scale(1.12) rotate(8deg);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .profile-info h2 {
+            margin-bottom: 12px;
+            font-size: 2.8rem;
+            color: var(--primary-color);
+            font-weight: 900;
+        }
+
+        .profile-info p {
+            color: #666;
+            font-size: 1.3rem;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 36px;
+            margin: 32px 0;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 28px;
+            border-radius: var(--border-radius);
+            background: linear-gradient(135deg, rgba(15, 52, 96, 0.1), rgba(15, 52, 96, 0.05));
+            transition: var(--transition);
+            min-width: 160px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient-primary);
+        }
+
+        .stat:hover {
+            transform: translateY(-12px);
+            background: linear-gradient(135deg, rgba(15, 52, 96, 0.15), rgba(15, 52, 96, 0.08));
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: var(--accent-color);
+        }
+
+        .stat-label {
+            font-size: 1.2rem;
+            color: #777;
+            margin-top: 12px;
+            font-weight: 700;
+        }
+
+        /* Leaderboard Styles */
+        .leaderboard-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .leaderboard-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 24px;
+            border-radius: var(--border-radius);
+            background-color: white;
+            margin-bottom: 20px;
+            transition: var(--transition);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .leaderboard-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--gradient-primary);
+        }
+
+        .leaderboard-item:hover {
+            transform: translateX(12px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+        }
+
+        .rank {
+            font-size: 1.5rem;
+            font-weight: bold;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .rank-1 {
+            background: linear-gradient(135deg, gold, #ffd700);
+            color: #333;
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, silver, #c0c0c0);
+            color: #333;
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #cd7f32, #b56c28);
+            color: white;
+        }
+
+        /* Labs Styles */
+        .lab-item {
+            margin-bottom: 40px;
+            padding: 36px;
+            border-radius: var(--border-radius);
+            background: var(--gradient-secondary);
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .lab-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.15), transparent);
+            transform: translateX(-100%);
+            transition: transform 1s;
+        }
+
+        .lab-item:hover::before {
+            transform: translateX(100%);
+        }
+
+        .lab-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .lab-status {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.25);
+        }
+
+        .status-online {
+            background: var(--gradient-success);
+        }
+
+        .status-offline {
+            background: var(--gradient-danger);
+        }
+
+        .status-experimental {
+            background: linear-gradient(135deg, var(--warning-color), #f4b350);
+        }
+
+        /* Status Dashboard Styles */
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 36px;
+        }
+
+        .status-item {
+            padding: 36px;
+            border-radius: var(--border-radius);
+            background-color: white;
+            text-align: center;
+            transition: var(--transition);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient-primary);
+        }
+
+        .status-item:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .status-indicator {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 16px;
+            animation: blink 2s infinite;
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .status-online {
+            background-color: var(--success-color);
+        }
+
+        .status-offline {
+            background-color: var(--danger-color);
+        }
+
+        .status-warning {
+            background-color: var(--warning-color);
+        }
+
+        /* Archive Styles */
+        .archive-item {
+            padding: 28px;
+            border-left: 8px solid var(--danger-color);
+            margin-bottom: 24px;
+            background-color: white;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .archive-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(233, 69, 96, 0.1), transparent);
+            transform: translateX(-100%);
+        }
+
+        .archive-item:hover::before {
+            animation: shimmer 2s infinite;
+        }
+
+        .archive-item:hover {
+            transform: translateX(12px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(60px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.15);
+            }
+            70% {
+                transform: scale(0.95);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-12px); }
+            20%, 40%, 60%, 80% { transform: translateX(12px); }
+        }
+
+        @keyframes atomize {
+            0% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(1.3) rotate(10deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) rotate(20deg);
+            }
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.4; }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .atomized {
+            animation: atomize 1s ease forwards;
+        }
+
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            padding: 24px 32px;
+            border-radius: var(--border-radius);
+            color: white;
+            font-weight: 700;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            max-width: 500px;
+            backdrop-filter: blur(12px);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: var(--gradient-success);
+        }
+
+        .notification.error {
+            background: var(--gradient-danger);
+        }
+
+        .notification.info {
+            background: var(--gradient-primary);
+        }
+
+        /* Mission Page Styles */
+        .mission-timeline {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 60px 0;
+        }
+
+        .mission-timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 8px;
+            background: var(--gradient-primary);
+            transform: translateX(-50%);
+            border-radius: 10px;
+        }
+
+        .timeline-item {
+            padding: 36px;
+            margin-bottom: 60px;
+            width: 45%;
+            position: relative;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .timeline-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+        }
+
+        .timeline-item:nth-child(odd) {
+            left: 0;
+        }
+
+        .timeline-item:nth-child(even) {
+            left: 55%;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            top: 36px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            box-shadow: 0 0 0 8px rgba(15, 52, 96, 0.25);
+        }
+
+        .timeline-item:nth-child(odd)::after {
+            right: -16px;
+        }
+
+        .timeline-item:nth-child(even)::after {
+            left: -16px;
+        }
+
+        .timeline-year {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 12px;
+            font-size: 1.5rem;
+        }
+
+        /* Store Styles */
+        .store-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 40px;
+        }
+
+        .store-item {
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            transition: var(--transition);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+            position: relative;
+        }
+
+        .store-item:hover {
+            transform: translateY(-18px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .store-item-image {
+            height: 260px;
+            background: var(--gradient-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 4.5rem;
+            transition: var(--transition);
+        }
+
+        .store-item:hover .store-item-image {
+            transform: scale(1.08);
+        }
+
+        .store-item-content {
+            padding: 32px;
+        }
+
+        .store-item-price {
+            font-weight: bold;
+            color: var(--accent-color);
+            font-size: 1.6rem;
+            margin: 20px 0;
+        }
+
+        /* Simulator Styles */
+        .simulator-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 36px;
+        }
+
+        .brainrot-sample {
+            padding: 28px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brainrot-sample::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(15, 52, 96, 0.05), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.7s;
+        }
+
+        .brainrot-sample:hover::before {
+            transform: translateX(100%);
+        }
+
+        .brainrot-sample:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
+            border-color: rgba(15, 52, 96, 0.15);
+        }
+
+        .atomize-btn {
+            margin-top: 20px;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            nav ul {
+                gap: 28px;
+            }
+            
+            .profile-stats {
+                gap: 28px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 28px;
+            }
+            
+            nav ul {
+                gap: 20px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav a {
+                padding: 10px 18px;
+                font-size: 1.05rem;
+            }
+            
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 32px;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .profile-stats {
+                flex-direction: column;
+                gap: 20px;
+                align-items: center;
+            }
+
+            .stat {
+                width: 100%;
+                max-width: 240px;
+            }
+
+            .mission-timeline::before {
+                left: 30px;
+            }
+
+            .timeline-item {
+                width: calc(100% - 80px);
+                left: 80px !important;
+            }
+
+            .timeline-item::after {
+                left: -40px !important;
+            }
+            
+            .page-header h2 {
+                font-size: 2.5rem;
+            }
+            
+            .page-header p {
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 20px;
+            }
+            
+            .card {
+                padding: 28px;
+            }
+            
+            .btn {
+                padding: 14px 28px;
+            }
+            
+            .post-input {
+                padding: 20px;
+            }
+            
+            .profile-avatar {
+                width: 140px;
+                height: 140px;
+                font-size: 3.5rem;
+            }
+            
+            .profile-info h2 {
+                font-size: 2.3rem;
+            }
+            
+            .stat-value {
+                font-size: 2.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <span class="logo-icon">🛡️</span>
+                <h1>Omega Sentinel</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" data-page="feed">Feed</a></li>
+                    <li><a href="#" data-page="profile">Profile</a></li>
+                    <li><a href="#" data-page="leaderboard">Leaderboard</a></li>
+                    <li><a href="#" data-page="labs">Labs</a></li>
+                    <li><a href="#" data-page="mission">Mission</a></li>
+                    <li><a href="#" data-page="status">Status</a></li>
+                    <li><a href="#" data-page="archive">Archive</a></li>
+                    <li><a href="#" data-page="store">Store</a></li>
+                    <li><a href="#" data-page="simulator">Simulator</a></li>
+                </ul>
+            </nav>
+            <div class="user-info">
+                <div class="avatar" id="userAvatar">U</div>
+                <span class="username" id="usernameDisplay">amiel103</span>
+                <button class="btn btn-outline logout" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Login Page -->
+        <section id="login-page" class="page active">
+            <div class="page-header">
+                <h2>Login to Omega Sentinel</h2>
+                <p>Enter your credentials to access the platform</p>
+            </div>
+            <div class="auth-container">
+                <div class="card">
+                    <form class="auth-form" id="login-form">
+                        <div class="form-group">
+                            <label for="login-username">Username</label>
+                            <input type="text" id="login-username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Login</button>
+                    </form>
+                    <div class="auth-switch">
+                        <p>Don't have an account? <a href="#" id="show-signup">Sign up</a></p>
+                    </div>
+                    <div class="demo-credentials">
+                        <p><strong>Demo Account:</strong> Username: <code>amiel103</code> | Password: <code>sanaolpapapdol</code></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Signup Page -->
+        <section id="signup-page" class="page">
+            <div class="page-header">
+                <h2>Join Omega Sentinel</h2>
+                <p>Create your account to start eliminating brainrot</p>
+            </div>
+            <div class="auth-container">
+                <div class="card">
+                    <form class="auth-form" id="signup-form">
+                        <div class="form-group">
+                            <label for="signup-username">Username</label>
+                            <input type="text" id="signup-username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-email">Email</label>
+                            <input type="email" id="signup-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-password">Password</label>
+                            <input type="password" id="signup-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-confirm">Confirm Password</label>
+                            <input type="password" id="signup-confirm" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Sign Up</button>
+                    </form>
+                    <div class="auth-switch">
+                        <p>Already have an account? <a href="#" id="show-login">Login</a></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feed Page -->
+        <section id="feed-page" class="page">
+            <div class="page-header">
+                <h2>Community Feed</h2>
+                <p>Share your thoughts and engage with the community</p>
+            </div>
+
+            <div class="feed-header">
+                <button class="btn btn-primary" id="new-post-btn">New Post</button>
+            </div>
+
+            <div class="card post-form hidden" id="post-form">
+                <textarea class="post-input" id="post-content" placeholder="Share your thoughts... (Warning: Brainrot content will be atomized!)"></textarea>
+                <div class="post-actions">
+                    <span id="brainrot-warning" class="brainrot-warning hidden">⚠️ Brainrot detected! This post will be atomized.</span>
+                    <button class="btn btn-primary" id="submit-post">Post</button>
+                </div>
+            </div>
+
+            <div id="posts-container">
+                <!-- Posts will be dynamically added here -->
+            </div>
+        </section>
+
+        <!-- Profile Page -->
+        <section id="profile-page" class="page">
+            <div class="page-header">
+                <h2>Your Profile</h2>
+                <p>Manage your account and view your activity</p>
+            </div>
+
+            <div class="profile-header">
+                <div class="profile-avatar-container">
+                    <img src="" alt="Profile Picture" id="profileAvatar" class="profile-avatar">
+                    <label for="avatarUpload" class="upload-btn">Change</label>
+                    <input type="file" id="avatarUpload" accept="image/*" hidden>
+                </div>
+            
+
+                <div class="profile-info">
+                    <h2 id="profileUsername">Username</h2>
+                    <p id="profileEmail">user@example.com</p>
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <div class="stat-value" id="postsCount">0</div>
+                            <div class="stat-label">Posts</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="atomsCount">0</div>
+                            <div class="stat-label">Atoms</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value" id="brainrotCount">0</div>
+                            <div class="stat-label">Brainrot Detected</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="page-header">
+                <h3>Your Posts</h3>
+            </div>
+            <div id="user-posts">
+                <!-- User posts will be dynamically added here -->
+            </div>
+        </section>
+
+        <!-- Leaderboard Page -->
+        <section id="leaderboard-page" class="page">
+            <div class="page-header">
+                <h2>Leaderboard</h2>
+                <p>Top users with the highest ratio of quality content</p>
+            </div>
+
+            <div class="leaderboard-container">
+                <div class="card">
+                    <h3>Top Survivors of the Week</h3>
+                    <div id="top-survivors">
+                        <!-- Top survivors will be dynamically added here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Most Atomized Posts</h3>
+                    <div id="most-atomized">
+                        <!-- Most atomized users will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Labs Page -->
+        <section id="labs-page" class="page">
+            <div class="page-header">
+                <h2>Omega Sentinel Labs</h2>
+                <p>Experimental R&D projects from our robotics division</p>
+            </div>
+
+            <div class="card">
+                <div class="lab-item">
+                    <h3 class="lab-title">Neural Meme Filter v3.2 <span class="lab-status status-online">ONLINE</span></h3>
+                    <p>Advanced AI system for detecting and classifying meme-based brainrot with 99.7% accuracy.</p>
+                </div>
+
+                <div class="lab-item">
+                    <h3 class="lab-title">Emotion Dampening Algorithm <span class="lab-status status-experimental">EXPERIMENTAL</span></h3>
+                    <p>Reduces emotional reactivity to low-quality content by 87%, improving user decision-making.</p>
+                </div>
+
+                <div class="lab-item">
+                    <h3 class="lab-title">Quantum Content Scanner <span class="lab-status status-online">ONLINE</span></h3>
+                    <p>Analyzes posts at quantum level to detect subtle patterns of brainrot before they manifest.</p>
+                </div>
+
+                <div class="lab-item">
+                    <h3 class="lab-title">Cognitive Reinforcement System <span class="lab-status status-offline">OFFLINE</span></h3>
+                    <p>Strengthens neural pathways associated with critical thinking and content evaluation.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mission Page -->
+        <section id="mission-page" class="page">
+            <div class="page-header">
+                <h2>Our Mission</h2>
+                <p>After the Meme Wars of 2087, Omega Sentinel rose to cleanse the web of brainrot content and restore intellectual discourse.</p>
+            </div>
+
+            <div class="mission-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-year">2055</div>
+                    <h3>First Neural Moderator Activated</h3>
+                    <p>The foundation of Omega Sentinel's content moderation system was established with the first AI-powered neural network designed to identify low-quality content.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-year">2061</div>
+                    <h3>Brainrot Containment Act Passed</h3>
+                    <p>Global governments recognized the threat of digital brainrot and granted Omega Sentinel authority to enforce content standards.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-year">2073</div>
+                    <h3>Atomization Technology Perfected</h3>
+                    <p>The revolutionary process of converting brainrot content into harmless atomic particles was successfully implemented across all platforms.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-year">2087</div>
+                    <h3>Omega Sentinel Online</h3>
+                    <p>The complete Omega Sentinel system went live, providing comprehensive protection against brainrot across the global digital ecosystem.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Status Page -->
+        <section id="status-page" class="page">
+            <div class="page-header">
+                <h2>System Status Dashboard</h2>
+                <p>Real-time monitoring of Omega Sentinel's critical systems</p>
+            </div>
+
+            <div class="status-grid">
+                <div class="status-item card">
+                    <h3>Atomization Reactor</h3>
+                    <p><span class="status-indicator status-online"></span> ONLINE</p>
+                    <p>Capacity: 98%</p>
+                </div>
+
+                <div class="status-item card">
+                    <h3>Neural Network Core</h3>
+                    <p><span class="status-indicator status-online"></span> ONLINE</p>
+                    <p>Processing: 12.4M posts/sec</p>
+                </div>
+
+                <div class="status-item card">
+                    <h3>Quantum Firewall</h3>
+                    <p><span class="status-indicator status-online"></span> ONLINE</p>
+                    <p>Integrity: 99.9%</p>
+                </div>
+
+                <div class="status-item card">
+                    <h3>Content Database</h3>
+                    <p><span class="status-indicator status-warning"></span> DEGRADED</p>
+                    <p>Sync: 87% complete</p>
+                </div>
+
+                <div class="status-item card">
+                    <h3>User Authentication</h3>
+                    <p><span class="status-indicator status-online"></span> ONLINE</p>
+                    <p>Active sessions: 4.2M</p>
+                </div>
+
+                <div class="status-item card">
+                    <h3>Global Distribution</h3>
+                    <p><span class="status-indicator status-online"></span> ONLINE</p>
+                    <p>Nodes: 247/250 active</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Archive Page -->
+        <section id="archive-page" class="page">
+            <div class="page-header">
+                <h2>Atomized Content Archive</h2>
+                <p>Vault of deleted posts that were reduced to atoms for excessive brainrot</p>
+            </div>
+
+            <div id="archive-container">
+                <div class="archive-item card">
+                    <div class="post-header">
+                        <div class="avatar">S</div>
+                        <div>
+                            <div class="post-author">SigmaUser99</div>
+                            <div class="post-time">2023-11-15 14:23</div>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        🚫 [CONTENT ATOMIZED DUE TO BRAINROT DETECTION]
+                    </div>
+                    <div class="brainrot-warning">⚠️ Brainrot detected - content atomized</div>
+                </div>
+
+                <div class="archive-item card">
+                    <div class="post-header">
+                        <div class="avatar">R</div>
+                        <div>
+                            <div class="post-author">RizzMaster</div>
+                            <div class="post-time">2023-11-14 09:47</div>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        🚫 [CONTENT ATOMIZED DUE TO BRAINROT DETECTION]
+                    </div>
+                    <div class="brainrot-warning">⚠️ Brainrot detected - content atomized</div>
+                </div>
+
+                <div class="archive-item card">
+                    <div class="post-header">
+                        <div class="avatar">G</div>
+                        <div>
+                            <div class="post-author">GyattEnthusiast</div>
+                            <div class="post-time">2023-11-13 18:12</div>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        🚫 [CONTENT ATOMIZED DUE TO BRAINROT DETECTION]
+                    </div>
+                    <div class="brainrot-warning">⚠️ Brainrot detected - content atomized</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Store Page -->
+        <section id="store-page" class="page">
+            <div class="page-header">
+                <h2>Omega Sentinel Store</h2>
+                <p>Official merchandise and equipment for content eliminators</p>
+            </div>
+
+            <div class="store-grid">
+                <div class="store-item card">
+                    <div class="store-item-image">
+                        🧠
+                    </div>
+                    <div class="store-item-content">
+                        <h3>Neural Dampener Headset</h3>
+                        <p>Protects against cognitive contamination from low-quality content.</p>
+                        <div class="store-item-price">₱999,999</div>
+                        <button class="btn btn-primary purchase-btn">Buy Now</button>
+                    </div>
+                </div>
+
+                <div class="store-item card">
+                    <div class="store-item-image">
+                        🔑
+                    </div>
+                    <div class="store-item-content">
+                        <h3>Atomizer Keychain</h3>
+                        <p>Miniature version of our signature content elimination device.</p>
+                        <div class="store-item-price">₱9.99</div>
+                        <button class="btn btn-primary purchase-btn">Buy Now</button>
+                    </div>
+                </div>
+
+                <div class="store-item card">
+                    <div class="store-item-image">
+                        🛡️
+                    </div>
+                    <div class="store-item-content">
+                        <h3>Omega Sentinel Badge</h3>
+                        <p>Official identification for certified content eliminators.</p>
+                        <div class="store-item-price">₱499</div>
+                        <button class="btn btn-primary purchase-btn">Buy Now</button>
+                    </div>
+                </div>
+
+                <div class="store-item card">
+                    <div class="store-item-image">
+                        📜
+                    </div>
+                    <div class="store-item-content">
+                        <h3>Content Eliminator Manual</h3>
+                        <p>Complete guide to identifying and atomizing brainrot content.</p>
+                        <div class="store-item-price">₱1,299</div>
+                        <button class="btn btn-primary purchase-btn">Buy Now</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulator Page -->
+        <section id="simulator-page" class="page">
+            <div class="page-header">
+                <h2>Atomization Simulator</h2>
+                <p>Practice identifying and eliminating brainrot content</p>
+            </div>
+
+            <div class="simulator-container">
+                <div class="brainrot-sample card" data-content="Just me and my skibidi rizz going sigma mode in Ohio 💀">
+                    <p><strong>Sample Post:</strong> Just me and my skibidi rizz going sigma mode in Ohio 💀</p>
+                    <button class="btn btn-danger atomize-btn">Atomize</button>
+                </div>
+
+                <div class="brainrot-sample card" data-content="Fanum tax really got me acting up with this grimace shake">
+                    <p><strong>Sample Post:</strong> Fanum tax really got me acting up with this grimace shake</p>
+                    <button class="btn btn-danger atomize-btn">Atomize</button>
+                </div>
+
+                <div class="brainrot-sample card" data-content="Only in Ohio would you see someone mewing at a squirrel">
+                    <p><strong>Sample Post:</strong> Only in Ohio would you see someone mewing at a squirrel</p>
+                    <button class="btn btn-danger atomize-btn">Atomize</button>
+                </div>
+
+                <div class="brainrot-sample card" data-content="This is a thoughtful analysis of current social media trends">
+                    <p><strong>Sample Post:</strong> This is a thoughtful analysis of current social media trends</p>
+                    <button class="btn btn-primary" style="background: var(--gradient-success)">Approve</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Omega Sentinel Industries. All rights reserved.</p>
+            <p>Brainrot content will be reduced to atoms. No exceptions.</p>
+        </div>
+    </footer>
+
+    <script>
+        // App State Management
+        const AppState = {
+            currentUser: null,
+            users: JSON.parse(localStorage.getItem('omegaUsers')) || [],
+            posts: JSON.parse(localStorage.getItem('omegaPosts')) || [],
+            currentPage: 'login'
+        };
+
+        // DOM Elements
+        const pages = document.querySelectorAll('.page');
+
+        // Auth Elements
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        const showSignupLink = document.getElementById('show-signup');
+        const showLoginLink = document.getElementById('show-login');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const usernameDisplay = document.getElementById('usernameDisplay');
+        const userAvatar = document.getElementById('userAvatar');
+
+        // Feed Elements
+        const newPostBtn = document.getElementById('new-post-btn');
+        const postForm = document.getElementById('post-form');
+        const postContent = document.getElementById('post-content');
+        const submitPostBtn = document.getElementById('submit-post');
+        const postsContainer = document.getElementById('posts-container');
+        const brainrotWarning = document.getElementById('brainrot-warning');
+
+        // Profile Elements
+        const profileAvatar = document.getElementById('profileAvatar');
+        const profileUsername = document.getElementById('profileUsername');
+        const profileEmail = document.getElementById('profileEmail');
+        const postsCount = document.getElementById('postsCount');
+        const atomsCount = document.getElementById('atomsCount');
+        const brainrotCount = document.getElementById('brainrotCount');
+        const userPostsContainer = document.getElementById('user-posts');
+
+        // Leaderboard Elements
+        const topSurvivorsContainer = document.getElementById('top-survivors');
+        const mostAtomizedContainer = document.getElementById('most-atomized');
+
+        // Navigation
+        const navLinks = document.querySelectorAll('nav a');
+
+        // Default credentials
+        const DEFAULT_USERNAME = 'amiel103';
+        const DEFAULT_PASSWORD = 'sanaolpapapdol';
+
+        // Utility Functions
+        const saveToStorage = () => {
+            localStorage.setItem('omegaUsers', JSON.stringify(AppState.users));
+            localStorage.setItem('omegaPosts', JSON.stringify(AppState.posts));
+        };
+
+        const showNotification = (message, type = 'info', duration = 3000) => {
+            const container = document.getElementById('notification-container');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            // Add icon based on type
+            let icon = 'ℹ️';
+            if (type === 'success') icon = '✅';
+            if (type === 'error') icon = '❌';
+            
+            notification.innerHTML = `
+                <span>${icon}</span>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(notification);
+            
+            // Trigger reflow to ensure transition works
+            notification.offsetWidth;
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    container.removeChild(notification);
+                }, 400);
+            }, duration);
+        };
+
+        const showPage = (pageId) => {
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Add a small delay for transition effect
+            setTimeout(() => {
+                document.getElementById(`${pageId}-page`).classList.add('active');
+                AppState.currentPage = pageId;
+                
+                if (pageId === 'feed') {
+                    renderFeed();
+                } else if (pageId === 'profile') {
+                    renderProfile();
+                } else if (pageId === 'leaderboard') {
+                    renderLeaderboard();
+                }
+            }, 50);
+        };
+
+        const generateId = () => {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        };
+
+        const formatDate = (dateString) => {
+            const options = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        };
+
+        const detectBrainrot = (text) => {
+            const brainrotIndicators = [
+                'sigma', 'skibidi', 'rizz', 'gyatt', 'fanum tax', 'ohio', 'skibidi toilet',
+                'only in ohio', 'what the sigma', 'grimace shake', 'mewing', 'looksmaxxing'
+            ];
+            
+            const lowerText = text.toLowerCase();
+            return brainrotIndicators.some(indicator => lowerText.includes(indicator));
+        };
+
+        // Initialize default user if not exists
+        const initializeDefaultUser = () => {
+            const userExists = AppState.users.find(u => u.username === DEFAULT_USERNAME);
+            if (!userExists) {
+                const defaultUser = {
+                    id: generateId(),
+                    username: DEFAULT_USERNAME,
+                    email: 'amiel103@example.com',
+                    password: DEFAULT_PASSWORD,
+                    joinDate: new Date().toISOString(),
+                    posts: 0,
+                    atoms: 0,
+                    brainrotDetected: 0
+                };
+                
+                AppState.users.push(defaultUser);
+                saveToStorage();
+            }
+        };
+
+        // Auth Functions
+        const login = (username, password) => {
+            const user = AppState.users.find(u => u.username === username && u.password === password);
+            if (user) {
+                AppState.currentUser = user;
+                usernameDisplay.textContent = user.username;
+                userAvatar.textContent = user.username.charAt(0).toUpperCase();
+                showPage('feed');
+                showNotification(`Welcome back, ${user.username}!`, 'success');
+                return true;
+            }
+            return false;
+        };
+
+        const signup = (username, email, password) => {
+            // Check if user already exists
+            if (AppState.users.find(u => u.username === username)) {
+                showNotification('Username already exists', 'error');
+                return false;
+            }
+            
+            const newUser = {
+                id: generateId(),
+                username,
+                email,
+                password,
+                joinDate: new Date().toISOString(),
+                posts: 0,
+                atoms: 0,
+                brainrotDetected: 0
+            };
+            
+            AppState.users.push(newUser);
+            AppState.currentUser = newUser;
+            usernameDisplay.textContent = newUser.username;
+            userAvatar.textContent = newUser.username.charAt(0).toUpperCase();
+            saveToStorage();
+            showPage('feed');
+            showNotification(`Welcome to Omega Sentinel, ${newUser.username}!`, 'success');
+            return true;
+        };
+
+        const logout = () => {
+            AppState.currentUser = null;
+            showPage('login');
+            showNotification('You have been logged out', 'info');
+        };
+
+        // Post Functions
+        const createPost = (content) => {
+            const isBrainrot = detectBrainrot(content);
+            
+            const newPost = {
+                id: generateId(),
+                author: AppState.currentUser.username,
+                authorId: AppState.currentUser.id,
+                content,
+                timestamp: new Date().toISOString(),
+                likes: 0,
+                comments: [],
+                isBrainrot,
+                atomized: isBrainrot
+            };
+            
+            AppState.posts.unshift(newPost);
+            
+            // Update user stats
+            const userIndex = AppState.users.findIndex(u => u.id === AppState.currentUser.id);
+            if (userIndex !== -1) {
+                AppState.users[userIndex].posts += 1;
+                if (isBrainrot) {
+                    AppState.users[userIndex].brainrotDetected += 1;
+                } else {
+                    AppState.users[userIndex].atoms += 1;
+                }
+            }
+            
+            saveToStorage();
+            renderFeed();
+            
+            // Reset form
+            postContent.value = '';
+            postForm.classList.add('hidden');
+            newPostBtn.classList.remove('hidden');
+            
+            if (isBrainrot) {
+                showNotification('⚠️ BRAINROT DETECTED! Your post has been atomized.', 'error', 4000);
+            } else {
+                showNotification('Post published successfully!', 'success');
+            }
+        };
+
+        const renderFeed = () => {
+            postsContainer.innerHTML = '';
+            
+            if (AppState.posts.length === 0) {
+                postsContainer.innerHTML = '<div class="card"><p>No posts yet. Be the first to share something meaningful!</p></div>';
+                return;
+            }
+            
+            AppState.posts.forEach((post, index) => {
+                const postElement = document.createElement('div');
+                postElement.className = `card post ${post.isBrainrot ? 'brainrot-detected' : ''}`;
+                
+                // Add animation delay for staggered effect
+                postElement.style.animationDelay = `${index * 0.1}s`;
+                
+                postElement.innerHTML = `
+                    <div class="post-header">
+                        <div class="avatar">${post.author.charAt(0).toUpperCase()}</div>
+                        <div>
+                            <div class="post-author">${post.author}</div>
+                            <div class="post-time">${formatDate(post.timestamp)}</div>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        ${post.isBrainrot ? '🚫 [CONTENT ATOMIZED DUE TO BRAINROT DETECTION]' : post.content}
+                    </div>
+                    ${post.isBrainrot ? '<div class="brainrot-warning">⚠️ Brainrot detected - content atomized</div>' : ''}
+                    <div class="post-actions">
+                        <div class="post-action">
+                            <span>❤️</span>
+                            <span>${post.likes}</span>
+                        </div>
+                        <div class="post-action">
+                            <span>💬</span>
+                            <span>${post.comments.length}</span>
+                        </div>
+                        ${post.isBrainrot ? '<div class="post-action"><span>☢️</span><span>Atomized</span></div>' : ''}
+                    </div>
+                `;
+                
+                postsContainer.appendChild(postElement);
+            });
+        };
+
+        const renderProfile = () => {
+            if (!AppState.currentUser) return;
+            
+            profileAvatar.textContent = AppState.currentUser.username.charAt(0).toUpperCase();
+            profileUsername.textContent = AppState.currentUser.username;
+            profileEmail.textContent = AppState.currentUser.email;
+            postsCount.textContent = AppState.currentUser.posts;
+            atomsCount.textContent = AppState.currentUser.atoms;
+            brainrotCount.textContent = AppState.currentUser.brainrotDetected;
+            
+            // Render user posts
+            userPostsContainer.innerHTML = '';
+            const userPosts = AppState.posts.filter(post => post.authorId === AppState.currentUser.id);
+            
+            if (userPosts.length === 0) {
+                userPostsContainer.innerHTML = '<div class="card"><p>You haven\'t posted anything yet.</p></div>';
+                return;
+            }
+            
+            userPosts.forEach((post, index) => {
+                const postElement = document.createElement('div');
+                postElement.className = `card post ${post.isBrainrot ? 'brainrot-detected' : ''}`;
+                
+                // Add animation delay for staggered effect
+                postElement.style.animationDelay = `${index * 0.1}s`;
+                
+                postElement.innerHTML = `
+                    <div class="post-header">
+                        <div>
+                            <div class="post-time">${formatDate(post.timestamp)}</div>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        ${post.isBrainrot ? '🚫 [CONTENT ATOMIZED DUE TO BRAINROT DETECTION]' : post.content}
+                    </div>
+                    ${post.isBrainrot ? '<div class="brainrot-warning">⚠️ Brainrot detected - content atomized</div>' : ''}
+                    <div class="post-actions">
+                        <div class="post-action">
+                            <span>❤️</span>
+                            <span>${post.likes}</span>
+                        </div>
+                        <div class="post-action">
+                            <span>💬</span>
+                            <span>${post.comments.length}</span>
+                        </div>
+                    </div>
+                `;
+                
+                userPostsContainer.appendChild(postElement);
+            });
+        };
+
+        const renderLeaderboard = () => {
+            // Generate fake leaderboard data
+            const survivors = [
+                { username: 'CriticalThinker', score: 98, atoms: 45, brainrot: 1 },
+                { username: 'LogicMaster', score: 95, atoms: 38, brainrot: 2 },
+                { username: 'RationalOne', score: 92, atoms: 32, brainrot: 3 },
+                { username: 'MindfulPoster', score: 89, atoms: 29, brainrot: 4 },
+                { username: 'ThoughtLeader', score: 87, atoms: 26, brainrot: 5 }
+            ];
+            
+            const atomized = [
+                { username: 'SigmaGrindset', score: 12, atoms: 2, brainrot: 28 },
+                { username: 'SkibidiFan', score: 15, atoms: 3, brainrot: 25 },
+                { username: 'OhioResident', score: 18, atoms: 4, brainrot: 22 },
+                { username: 'RizzMaster', score: 21, atoms: 5, brainrot: 19 },
+                { username: 'GyattEnthusiast', score: 24, atoms: 6, brainrot: 16 }
+            ];
+            
+            topSurvivorsContainer.innerHTML = '';
+            mostAtomizedContainer.innerHTML = '';
+            
+            survivors.forEach((user, index) => {
+                const item = document.createElement('div');
+                item.className = 'leaderboard-item';
+                item.innerHTML = `
+                    <div class="rank ${index < 3 ? `rank-${index+1}` : ''}">${index+1}</div>
+                    <div class="avatar">${user.username.charAt(0)}</div>
+                    <div>
+                        <div class="post-author">${user.username}</div>
+                        <div>Score: ${user.score} | Atoms: ${user.atoms}</div>
+                    </div>
+                `;
+                topSurvivorsContainer.appendChild(item);
+            });
+            
+            atomized.forEach((user, index) => {
+                const item = document.createElement('div');
+                item.className = 'leaderboard-item';
+                item.innerHTML = `
+                    <div class="rank">${index+1}</div>
+                    <div class="avatar">${user.username.charAt(0)}</div>
+                    <div>
+                        <div class="post-author">${user.username}</div>
+                        <div>Brainrot: ${user.brainrot} | Atoms: ${user.atoms}</div>
+                    </div>
+                `;
+                mostAtomizedContainer.appendChild(item);
+            });
+        };
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize default user
+            initializeDefaultUser();
+            
+            // Check if user is already logged in
+            const savedUser = localStorage.getItem('omegaCurrentUser');
+            if (savedUser) {
+                const user = JSON.parse(savedUser);
+                if (login(user.username, user.password)) {
+                    showPage('feed');
+                }
+            }
+
+            // Auth event listeners
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = document.getElementById('login-username').value;
+                const password = document.getElementById('login-password').value;
+                
+                if (login(username, password)) {
+                    localStorage.setItem('omegaCurrentUser', JSON.stringify({username, password}));
+                } else {
+                    showNotification('Invalid username or password', 'error');
+                }
+            });
+
+            signupForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const username = document.getElementById('signup-username').value;
+                const email = document.getElementById('signup-email').value;
+                const password = document.getElementById('signup-password').value;
+                const confirmPassword = document.getElementById('signup-confirm').value;
+                
+                if (password !== confirmPassword) {
+                    showNotification('Passwords do not match', 'error');
+                    return;
+                }
+                
+                if (signup(username, email, password)) {
+                    localStorage.setItem('omegaCurrentUser', JSON.stringify({username, password}));
+                }
+            });
+
+            showSignupLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('signup');
+            });
+
+            showLoginLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('login');
+            });
+
+            logoutBtn.addEventListener('click', () => {
+                localStorage.removeItem('omegaCurrentUser');
+                logout();
+            });
+
+            // Feed event listeners
+            newPostBtn.addEventListener('click', () => {
+                postForm.classList.remove('hidden');
+                newPostBtn.classList.add('hidden');
+            });
+
+            postContent.addEventListener('input', () => {
+                const hasBrainrot = detectBrainrot(postContent.value);
+                brainrotWarning.classList.toggle('hidden', !hasBrainrot);
+            });
+
+            submitPostBtn.addEventListener('click', () => {
+                if (postContent.value.trim()) {
+                    createPost(postContent.value.trim());
+                } else {
+                    showNotification('Please enter some content for your post', 'error');
+                }
+            });
+
+            // Navigation event listeners
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = e.target.getAttribute('data-page');
+                    if (AppState.currentUser || page === 'login' || page === 'signup') {
+                        showPage(page);
+                    } else {
+                        showPage('login');
+                        showNotification('Please log in to access this page', 'info');
+                    }
+                });
+            });
+
+            // Store purchase buttons
+            document.querySelectorAll('.purchase-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    showNotification('Payment Declined — Classified User', 'error');
+                });
+            });
+
+            // Simulator atomize buttons
+            document.querySelectorAll('.atomize-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const sample = e.target.closest('.brainrot-sample');
+                    sample.classList.add('atomized');
+                    setTimeout(() => {
+                        sample.remove();
+                        showNotification('Brainrot content atomized!', 'success');
+                    }, 1000);
+                });
+            });
+
+            // Auto-fill default credentials for demo purposes
+            document.getElementById('login-username').value = DEFAULT_USERNAME;
+            document.getElementById('login-password').value = DEFAULT_PASSWORD;
+        });
+    </script>
+</body>
+</html>
